@@ -1,0 +1,257 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIYADH AL DANA</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --brand-dark: #0b1220;
+      --brand-dark-2:#0f1a33;
+      --card-shadow: 0 10px 24px rgba(0,0,0,.10);
+      --card-shadow-hover: 0 16px 34px rgba(0,0,0,.14);
+    }
+
+    /* ✅ Global background for ALL pages */
+    body.bg-app{
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(245,246,248,.92), rgba(245,246,248,.92)),
+        url("{% static 'core/img/app-bg.png' %}") center/cover no-repeat fixed;
+    }
+    @media (prefers-reduced-motion: reduce){
+      body.bg-app{ background-attachment: scroll; }
+    }
+
+    /* ✅ Navbar polish + FIX stacking everywhere */
+    .navbar{
+      position: sticky;
+      top: 0;
+      z-index: 1100; /* ✅ keeps navbar above page content */
+      background: linear-gradient(180deg, rgba(17,24,39,.95), rgba(17,24,39,.92)) !important;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .navbar-brand img{
+      height: 34px;
+      width: auto;
+      margin-right: .6rem;
+    }
+
+    .app-container{
+      padding-top: 24px;
+      padding-bottom: 34px;
+    }
+
+    /* ✅ Dropdown polish + FIX overlap + make it scrollable */
+    .dropdown-menu.wide{ min-width: 360px; }
+    .dropdown-header{ font-weight: 700; color: #111827; }
+    .dropdown-item small{ color: #6b7280; }
+
+    /* ✅ IMPORTANT: makes PDF Reports dropdown scroll inside */
+    .dropdown-menu.dropdown-scroll{
+      max-height: 70vh;          /* you can change 70vh -> 65vh if you want smaller */
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-top: .35rem;
+      padding-bottom: .35rem;
+      z-index: 2000;             /* ✅ keep menu above cards/tiles */
+    }
+
+    /* Optional: nicer scrollbar (works on Chrome/Edge) */
+    .dropdown-menu.dropdown-scroll::-webkit-scrollbar{
+      width: 10px;
+    }
+    .dropdown-menu.dropdown-scroll::-webkit-scrollbar-thumb{
+      background: rgba(17,24,39,.25);
+      border-radius: 999px;
+    }
+    .dropdown-menu.dropdown-scroll::-webkit-scrollbar-track{
+      background: rgba(17,24,39,.06);
+      border-radius: 999px;
+    }
+
+    .report-custom{ padding: .6rem .9rem; }
+    .report-custom .form-control{ height: 34px; font-size: .9rem; }
+    .report-custom .btn{ height: 34px; font-size: .9rem; }
+
+    /* Global card feel */
+    .card{
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Tables polish */
+    .table thead th{
+      font-weight: 700;
+      color: #111827;
+      background: rgba(17,24,39,.03);
+    }
+
+    /* Make alerts softer */
+    .alert{
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 8px 18px rgba(0,0,0,.06);
+    }
+  </style>
+</head>
+
+<body class="bg-app">
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid">
+
+    <a class="navbar-brand fw-semibold d-flex align-items-center" href="/">
+      <img src="{% static 'core/img/logo.png' %}" alt="Logo" onerror="this.style.display='none'">
+      RIYADH AL DANA
+    </a>
+
+    <div class="collapse navbar-collapse show">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/employees/">Employees</a></li>
+        <li class="nav-item"><a class="nav-link" href="/vehicles/">Vehicles</a></li>
+        <li class="nav-item"><a class="nav-link" href="/mvpi/">MVPI</a></li>
+        <li class="nav-item"><a class="nav-link" href="/driver-cards/">Driver Cards</a></li>
+        <li class="nav-item"><a class="nav-link" href="/operation-cards/">Operation Cards</a></li>
+        <li class="nav-item"><a class="nav-link" href="/driver-auth/">Driver Auth</a></li>
+        <li class="nav-item"><a class="nav-link" href="/traffic/">Traffic</a></li>
+        <li class="nav-item"><a class="nav-link" href="/mobilization/">Mobilization</a></li>
+        <li class="nav-item"><a class="nav-link" href="/gps/">GPS</a></li>
+        <li class="nav-item"><a class="nav-link" href="/standby/">Standby</a></li>
+        <form method="post" action="{% url 'logout' %}" class="ms-3">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-outline-light btn-sm">
+    Logout
+  </button>
+</form>
+
+      </ul>
+
+      <!-- ===== Reports Dropdown ===== -->
+      <div class="dropdown">
+        <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+          PDF Reports
+        </button>
+
+        <!-- ✅ Added dropdown-scroll class -->
+        <ul class="dropdown-menu dropdown-menu-end wide dropdown-scroll">
+
+          <!-- Expiry Report (Days) -->
+          <li><h6 class="dropdown-header">Expiry Report (Days)</h6></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=expiry&period=days&days=7" target="_blank">Next 7 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=expiry&period=days&days=30" target="_blank">Next 30 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=expiry&period=days&days=60" target="_blank">Next 60 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=expiry&period=days&days=90" target="_blank">Next 90 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=expiry&period=days&days=180" target="_blank">Next 180 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=expiry&period=days&days=360" target="_blank">Next 360 days</a></li>
+          <li><a class="dropdown-item text-danger" href="/reports/expiry.pdf?report=expiry&mode=expired" target="_blank">Expired</a></li>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <!-- Expiry Report (Month) -->
+          <li><h6 class="dropdown-header">Expiry Report (Month)</h6></li>
+          <div id="expiryMonths"></div>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <!-- Updated Report (Days) -->
+          <li><h6 class="dropdown-header">Updated Report (Days)</h6></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=1" target="_blank">Last 1 day</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=3" target="_blank">Last 3 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=7" target="_blank">Last 7 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=10" target="_blank">Last 10 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=30" target="_blank">Last 30 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=90" target="_blank">Last 90 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=180" target="_blank">Last 180 days</a></li>
+          <li><a class="dropdown-item" href="/reports/expiry.pdf?report=updated&period=days&days=365" target="_blank">Last 365 days</a></li>
+
+          <!-- Custom days input -->
+          <li>
+            <div class="report-custom">
+              <div class="d-flex gap-2">
+                <input id="updatedDaysInput" class="form-control" type="number" min="1" max="365" value="30" placeholder="1..365 days">
+                <a id="updatedDaysGo" class="btn btn-dark" target="_blank"
+                   href="/reports/expiry.pdf?report=updated&period=days&days=30">
+                  Generate
+                </a>
+              </div>
+              <small class="d-block mt-2">Enter any value from 1 to 365.</small>
+            </div>
+          </li>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <!-- Updated Report (Month) -->
+          <li><h6 class="dropdown-header">Updated Report (Month)</h6></li>
+          <div id="updatedMonths"></div>
+
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container app-container">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} mb-3">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Build month list: current + next 6 months
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function monthKey(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`; }
+  function monthLabel(d){
+    return d.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+  }
+
+  function buildMonths(containerId, baseUrl){
+    const el = document.getElementById(containerId);
+    if(!el) return;
+
+    const now = new Date();
+    const items = [];
+    for(let i=0;i<7;i++){
+      const d = new Date(now.getFullYear(), now.getMonth()+i, 1);
+      const key = monthKey(d);
+      const label = monthLabel(d);
+      items.push(`<li><a class="dropdown-item" target="_blank" href="${baseUrl}${key}">${label}</a></li>`);
+    }
+    el.innerHTML = `<ul class="list-unstyled mb-0">${items.join('')}</ul>`;
+  }
+
+  buildMonths("expiryMonths", "/reports/expiry.pdf?report=expiry&period=month&month=");
+  buildMonths("updatedMonths", "/reports/expiry.pdf?report=updated&period=month&month=");
+
+  // Custom updated days generator
+  const input = document.getElementById("updatedDaysInput");
+  const go = document.getElementById("updatedDaysGo");
+  function syncUpdatedDays(){
+    let v = parseInt(input.value || "30", 10);
+    if (isNaN(v)) v = 30;
+    if (v < 1) v = 1;
+    if (v > 365) v = 365;
+    input.value = v;
+    go.href = `/reports/expiry.pdf?report=updated&period=days&days=${v}`;
+  }
+  if(input && go){
+    input.addEventListener("input", syncUpdatedDays);
+    syncUpdatedDays();
+  }
+</script>
+
+</body>
+</html>

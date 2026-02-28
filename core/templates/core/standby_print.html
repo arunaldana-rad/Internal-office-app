@@ -1,0 +1,195 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>StandBy Report</title>
+
+  <style>
+    /* ===== Print / Page ===== */
+    @page { margin: 12mm; }
+    html, body { height: 100%; }
+    body { font-family: Arial, sans-serif; margin: 0; color:#000; }
+
+    .no-print { margin: 10px 0; padding: 0 12mm; }
+    @media print {
+      .no-print { display:none; }
+      /* Force accurate colors like Excel */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    /* ===== Excel-like table look ===== */
+    table.report{
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000;        /* outer box */
+      font-size: 12px;
+      table-layout: fixed;            /* IMPORTANT for pixel-like stability */
+    }
+    table.report th, table.report td{
+      border: 1px solid #000;
+      padding: 6px 6px;
+      vertical-align: top;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    /* Repeat ALL header rows on every printed page */
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; } /* not used now, but safe */
+
+    /* Avoid splitting a row across pages (best effort) */
+    tr { page-break-inside: avoid; }
+    tbody { page-break-inside: auto; }
+
+    /* ===== Header blocks ===== */
+    .logo-cell { width: 26mm; text-align:center; padding: 6px; }
+    .logo {
+      width: 22mm;
+      height: 18mm;
+      object-fit: contain;
+      display:block;
+      margin: 0 auto;
+    }
+
+    .company-name{
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      text-align:center;
+      line-height: 1.1;
+    }
+    .company-sub, .company-sub2{
+      font-size: 12px;
+      text-align:center;
+      font-weight: 700;
+      color:#333;
+      line-height: 1.15;
+    }
+
+    .report-title{
+      font-size: 16px;
+      font-weight: 900;
+      text-align:center;
+      padding: 6px 0;
+      letter-spacing: .2px;
+    }
+
+    .meta-cell{
+      font-size: 14px;
+      font-weight: 900;
+      text-align:center;
+      white-space: nowrap; /* keep date in ONE line */
+      line-height: 1.1;
+    }
+
+    /* Column header row (Excel gray) */
+    .colhead th{
+      background: #d9d9d9;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    /* Section header (Excel yellow) */
+    .section{
+      background: #d9c57a;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: .3px;
+      padding: 6px 0;
+    }
+
+    .center{ text-align:center; }
+  </style>
+</head>
+
+<body>
+
+<div class="no-print">
+  <button onclick="window.print()">Print</button>
+  <span style="margin-left:10px; font-size:12px; color:#444;">
+    If you see browser date/time on top, disable “Headers and footers” in print settings.
+  </span>
+</div>
+
+<table class="report">
+  <!-- Fixed widths (stable + closest to Excel) -->
+  <colgroup>
+    <col style="width: 12mm;">  <!-- Sno -->
+    <col style="width: 40mm;">  <!-- Employee Name -->
+    <col style="width: 28mm;">  <!-- Trade -->
+    <col style="width: 26mm;">  <!-- IQ/PP No -->
+    <col style="width: 18mm;">  <!-- Nationality -->
+    <col style="width: 48mm;">  <!-- Remarks -->
+    <col style="width: 40mm;">  <!-- Add. Info -->
+  </colgroup>
+
+  <!-- EVERYTHING inside THEAD repeats on every page -->
+  <thead>
+    <!-- Company header -->
+    <tr>
+      <td class="logo-cell" rowspan="3">
+        <img class="logo" src="{% static 'core/img/logo.png' %}" alt="Logo">
+      </td>
+      <td colspan="6">
+        <div class="company-name">RIYADH AL-DANA CONTRACTING CO. LTD.</div>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="6" class="company-sub">
+        Post Box No. 117 Rahima - 31941 Saudi Arabia. Tel 013-667 7922/7944/1956 Fax: 013 668 0698
+      </td>
+    </tr>
+    <tr>
+      <td colspan="6" class="company-sub2">
+        Website: www.riyadhaldana.com &nbsp;&nbsp; Email: info@riyadhaldana.com &nbsp;&nbsp; babu@riyadhaldana.com
+      </td>
+    </tr>
+
+    <!-- Report title + date/day row -->
+    <tr>
+      <td colspan="3" class="report-title">STAND BY STATUS REPORT</td>
+      <td colspan="2" class="meta-cell">{{ report_date|date:"d-m-Y" }}</td>
+      <td colspan="2" class="meta-cell">{{ day_name }}</td>
+    </tr>
+
+    <!-- Column headers -->
+    <tr class="colhead">
+      <th>Sno.</th>
+      <th>Employee Name</th>
+      <th>Trade</th>
+      <th>IQ/PP No.</th>
+      <th>Nat</th>
+      <th>Remarks</th>
+      <th>Add. Info</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for g in grouped %}
+      {% if g.items %}
+        <tr>
+          <td class="section" colspan="7">{{ g.category.label|upper }}</td>
+        </tr>
+
+        {% for e in g.items %}
+          <tr>
+            <td class="center">{{ forloop.counter }}</td>
+            <td>{{ e.employee_name }}</td>
+            <td>{{ e.trade }}</td>
+            <td class="center">{{ e.iqama_passport_no }}</td>
+            <td class="center">{{ e.nationality }}</td>
+            <td>{{ e.remarks }}</td>
+            <td>{{ e.additional_info }}</td>
+          </tr>
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </tbody>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<style>
+  /* small helper for multi-select dropdown */
+  .dropdown-menu.checks {
+    padding: .75rem .75rem;
+    min-width: 320px;
+    max-height: 320px;
+    overflow: auto;
+  }
+  .checks .form-check { margin-bottom: .35rem; }
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0">Standby Report</h4>
+    <div class="text-muted">{{ report_date }} ({{ day_name }})</div>
+  </div>
+
+  <div class="d-flex gap-2 flex-wrap align-items-center">
+
+    <a class="btn btn-primary" href="/standby/new/">Add Entry</a>
+
+    <!-- Print Dropdown -->
+    <div class="dropdown">
+      <button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown">
+        Print
+      </button>
+
+      <ul class="dropdown-menu dropdown-menu-end checks">
+
+        <!-- Print full -->
+        <li>
+          <a class="dropdown-item"
+             target="_blank"
+             href="/standby/print/?date={{ report_date|date:'Y-m-d' }}">
+            Print Full (All Categories)
+          </a>
+        </li>
+
+        <!-- Print current filter (if selected) -->
+        {% if active_category %}
+          <li>
+            <a class="dropdown-item"
+               target="_blank"
+               href="/standby/print/?date={{ report_date|date:'Y-m-d' }}&category={{ active_category }}">
+              Print Current Category ({{ active_category }})
+            </a>
+          </li>
+        {% endif %}
+
+        <li><hr class="dropdown-divider"></li>
+
+        <!-- Multi-select print -->
+        <li class="dropdown-header">Print Selected Categories</li>
+
+        <li>
+          <div class="small text-muted mb-2">
+            Tick categories, then click “Print Selected”.
+          </div>
+
+          <form id="printSelectedForm" target="_blank">
+            <input type="hidden" name="date" value="{{ report_date|date:'Y-m-d' }}">
+            <div class="mb-2">
+              {% for c in categories %}
+                <div class="form-check">
+                  <input class="form-check-input"
+                         type="checkbox"
+                         name="categories"
+                         value="{{ c.key }}"
+                         id="cat_{{ c.key }}">
+                  <label class="form-check-label" for="cat_{{ c.key }}">
+                    {{ c.label }}
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="d-flex gap-2">
+              <button class="btn btn-dark btn-sm flex-fill" type="button" onclick="printSelected()">
+                Print Selected
+              </button>
+              <button class="btn btn-outline-secondary btn-sm flex-fill" type="button" onclick="selectAllCats(true)">
+                Select All
+              </button>
+              <button class="btn btn-outline-secondary btn-sm flex-fill" type="button" onclick="selectAllCats(false)">
+                Clear
+              </button>
+            </div>
+          </form>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-12 col-md-3">
+    <input class="form-control" type="date" name="date" value="{{ report_date|date:'Y-m-d' }}">
+  </div>
+
+  <div class="col-12 col-md-5">
+    <select class="form-select" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.key }}" {% if active_category == c.key %}selected{% endif %}>{{ c.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12 col-md-4 d-flex gap-2">
+    <button class="btn btn-dark flex-fill">Apply</button>
+    <a class="btn btn-outline-dark flex-fill" href="/standby/">Today</a>
+  </div>
+</form>
+
+{% for g in grouped %}
+  {# g.items is a queryset; with the updated view it only includes non-empty groups #}
+  <div class="card mb-3">
+    <div class="card-header fw-bold">{{ g.category.label|upper }}</div>
+    <div class="table-responsive">
+      <table class="table mb-0 table-striped align-middle">
+        <thead>
+          <tr>
+            <th style="width:70px;">Sno.</th>
+            <th>Employee Name</th>
+            <th>Trade</th>
+            <th style="width:140px;">IQ/PP No.</th>
+            <th style="width:90px;">Nationality</th>
+            <th>Remarks</th>
+            <th>Add Info</th>
+            <th style="width:160px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in g.items %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td class="fw-semibold">{{ e.employee_name }}</td>
+              <td>{{ e.trade }}</td>
+              <td>{{ e.iqama_passport_no }}</td>
+              <td>{{ e.nationality }}</td>
+              <td>{{ e.remarks }}</td>
+              <td>{{ e.additional_info }}</td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary" href="/standby/{{ e.id }}/edit/">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="/standby/{{ e.id }}/delete/">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endfor %}
+
+{% if not grouped %}
+  <div class="alert alert-light border">
+    No entries found for this date{% if active_category %} in this category{% endif %}.
+  </div>
+{% endif %}
+
+<script>
+  function selectAllCats(on){
+    document.querySelectorAll('#printSelectedForm input[type="checkbox"][name="categories"]').forEach(cb => {
+      cb.checked = !!on;
+    });
+  }
+
+  function printSelected(){
+    const form = document.getElementById('printSelectedForm');
+    const checked = Array.from(form.querySelectorAll('input[name="categories"]:checked')).map(x => x.value);
+
+    // if none selected -> print full
+    if(checked.length === 0){
+      window.open(`/standby/print/?date={{ report_date|date:'Y-m-d' }}`, "_blank");
+      return;
+    }
+
+    // build URL: /standby/print/?date=YYYY-MM-DD&categories=a,b,c
+    const dateVal = form.querySelector('input[name="date"]').value;
+    const url = `/standby/print/?date=${encodeURIComponent(dateVal)}&categories=${encodeURIComponent(checked.join(","))}`;
+    window.open(url, "_blank");
+  }
+</script>
+
+{% endblock %}

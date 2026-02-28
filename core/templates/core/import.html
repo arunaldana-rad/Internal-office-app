@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h4 class="mb-2">Import Excel — {{ module }}</h4>
+    <div class="text-muted mb-3">Upload .xlsx with correct headers.</div>
+
+    {% if sample_headers %}
+      <div class="alert alert-info">
+        <strong>Headers:</strong>
+        <code>{{ sample_headers }}</code>
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-3">
+        <input class="form-control" type="file" name="file" accept=".xlsx" required>
+      </div>
+      <button class="btn btn-primary">Upload & Import</button>
+      <a class="btn btn-outline-secondary" href="{{ back_url }}">Back</a>
+    </form>
+
+    {% if result %}
+      <hr>
+      <pre>{{ result|safe }}</pre>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

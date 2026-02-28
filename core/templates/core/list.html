@@ -1,0 +1,202 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<style>
+  .page-head {
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom: 14px;
+  }
+  .page-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    margin: 0;
+  }
+  .toolbar .btn { border-radius: 12px; }
+  .filter-card {
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,.06);
+    box-shadow: 0 10px 24px rgba(0,0,0,.06);
+  }
+  .table-card {
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,.06);
+    box-shadow: 0 10px 24px rgba(0,0,0,.06);
+    overflow: hidden;
+  }
+  .chip-row .btn {
+    border-radius: 999px;
+    padding: .35rem .75rem;
+    font-weight: 600;
+  }
+  .table thead th {
+    background: #0b1220;
+    color: #fff;
+    border: 0;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .table td { vertical-align: middle; }
+  .actions .btn { border-radius: 10px; }
+  .pagination .page-link { border-radius: 10px; }
+</style>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <div class="text-muted">Manage records, search, and use expiry filters.</div>
+  </div>
+
+  <div class="toolbar d-flex gap-2 flex-wrap">
+    {% if template_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ template_url }}">Download Template</a>{% endif %}
+    {% if import_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ import_url }}">Import Excel</a>{% endif %}
+    {% if create_url %}<a class="btn btn-primary btn-sm" href="{{ create_url }}">Add New</a>{% endif %}
+  </div>
+</div>
+
+<div class="card filter-card mb-3">
+  <div class="card-body">
+    <form class="row g-2" method="get">
+      <div class="col-12 col-md-6">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search...">
+      </div>
+
+      <div class="col-12 col-md-6 d-flex gap-2">
+        <button class="btn btn-dark flex-fill">Search</button>
+        <a class="btn btn-outline-dark flex-fill" href="{{ request.path }}">Reset</a>
+      </div>
+
+      {% if expiry_filters %}
+      <div class="col-12 mt-2">
+
+        {% if expiry_filters.labels %}
+          <div class="chip-row d-flex gap-2 flex-wrap align-items-center mb-2">
+            <span class="text-muted me-2">Type:</span>
+
+            <a class="btn btn-sm {% if not expiry_field %}btn-dark{% else %}btn-outline-dark{% endif %}"
+               href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_mode %}&expiry={{ expiry_mode }}{% endif %}">
+              All
+            </a>
+
+            {% for field,label in expiry_filters.labels.items %}
+              <a class="btn btn-sm {% if expiry_field == field %}btn-dark{% else %}btn-outline-dark{% endif %}"
+                 href="{{ request.path }}?q={{ q|urlencode }}&expiry_field={{ field }}{% if expiry_mode %}&expiry={{ expiry_mode }}{% endif %}">
+                {{ label }}
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="chip-row d-flex gap-2 flex-wrap align-items-center">
+          <span class="text-muted me-2">Expiry:</span>
+
+          <a class="btn btn-sm {% if not expiry_mode %}btn-dark{% else %}btn-outline-dark{% endif %}"
+             href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}">
+            All
+          </a>
+
+          <a class="btn btn-sm {% if expiry_mode == 'expired' %}btn-danger{% else %}btn-outline-danger{% endif %}"
+             href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}&expiry=expired">
+            Expired
+          </a>
+
+          <a class="btn btn-sm {% if expiry_mode == 'd1' %}btn-warning{% else %}btn-outline-warning{% endif %}"
+             href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}&expiry=d1">
+            1 day
+          </a>
+
+          <a class="btn btn-sm {% if expiry_mode == 'd7' %}btn-warning{% else %}btn-outline-warning{% endif %}"
+             href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}&expiry=d7">
+            7 days
+          </a>
+
+          <a class="btn btn-sm {% if expiry_mode == 'd30' %}btn-warning{% else %}btn-outline-warning{% endif %}"
+             href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}&expiry=d30">
+            30 days
+          </a>
+
+          <a class="btn btn-sm {% if expiry_mode == 'd60' %}btn-warning{% else %}btn-outline-warning{% endif %}"
+             href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}&expiry=d60">
+            60 days
+          </a>
+
+          <a class="btn btn-sm {% if expiry_mode == 'd180' %}btn-warning{% else %}btn-outline-warning{% endif %}"
+             href="{{ request.path }}?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}&expiry=d180">
+            180 days
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+          <th style="width:190px;">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          {% for cell in row.cells %}
+            <td>{{ cell|safe }}</td>
+          {% endfor %}
+          <td class="actions">
+            <a class="btn btn-sm btn-outline-primary" href="{{ row.edit_url }}">Edit</a>
+            <a class="btn btn-sm btn-outline-danger" href="{{ row.delete_url }}">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="100" class="text-center py-4 text-muted">No records</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj %}
+<nav class="mt-3">
+  <ul class="pagination mb-0">
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link"
+           href="?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}{% if expiry_mode %}&expiry={{ expiry_mode }}{% endif %}&page={{ page_obj.previous_page_number }}">
+          Previous
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Previous</span></li>
+    {% endif %}
+
+    <li class="page-item disabled">
+      <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    </li>
+
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link"
+           href="?q={{ q|urlencode }}{% if expiry_field %}&expiry_field={{ expiry_field }}{% endif %}{% if expiry_mode %}&expiry={{ expiry_mode }}{% endif %}&page={{ page_obj.next_page_number }}">
+          Next
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Next</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

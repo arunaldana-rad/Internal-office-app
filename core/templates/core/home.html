@@ -1,0 +1,188 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  /* ===== FIX: dropdown must stay above dashboard tiles ===== */
+  .navbar { position: sticky; top: 0; z-index: 1100; }
+  .dropdown-menu { z-index: 2000; }
+  /* keep dashboard content below dropdown */
+  .hero, .tile { position: relative; z-index: 1; }
+
+  .hero {
+    background: rgba(197, 155, 159, 0.78);
+    border: 1px solid rgba(0,0,0,.06);
+    border-radius: 18px;
+    padding: 18px 18px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.08);
+    backdrop-filter: blur(8px);
+  }
+  .dash-title { font-size: 44px; letter-spacing: -.5px; }
+  .dash-sub { color: #6b7280; font-size: 18px; }
+
+  .nav-tabs{
+    border-bottom: 0;
+    gap: 10px;
+  }
+  .nav-tabs .nav-link{
+    border: 1px solid rgba(0,0,0,.08);
+    background: rgba(255,255,255,.65);
+    border-radius: 999px;
+    padding: .55rem 1rem;
+    font-weight: 700;
+    color: #111827;
+  }
+  .nav-tabs .nav-link.active{
+    background: #111827;
+    color: #3cb79a;
+    border-color: #111827;
+  }
+
+  .tile {
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,.06);
+    background: rgba(255,255,255,.82);
+    box-shadow: 0 10px 24px rgba(0,0,0,.08);
+    transition: transform .12s ease, box-shadow .12s ease;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+  }
+  .tile:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(0,0,0,.12);
+  }
+
+  .tile::after{
+    content:"";
+    position:absolute;
+    inset:-40px -40px auto auto;
+    width:140px;
+    height:140px;
+    background: radial-gradient(circle at center, rgba(17,24,39,.10), rgba(17,24,39,0));
+    transform: rotate(15deg);
+  }
+
+  .tile-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 14px;
+  }
+
+  .tile-label{
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+  }
+
+  .tile-count{
+    font-size: 44px;
+    font-weight: 900;
+    color: #111827;
+    line-height: 1;
+  }
+
+  .tile-hint{
+    color: #6b7280;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+
+  .icon-bubble{
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(17,24,39,.08);
+    border: 1px solid rgba(17,24,39,.10);
+    flex: 0 0 auto;
+  }
+  .icon-bubble svg{
+    width: 22px;
+    height: 22px;
+    opacity: .9;
+  }
+
+  .ic-passport{ color:#2563eb; }
+  .ic-iqama{ color:#16a34a; }
+  .ic-dl{ color:#f59e0b; }
+  .ic-vehicle{ color:#0ea5e9; }
+  .ic-mvpi{ color:#a855f7; }
+</style>
+
+<div class="hero mb-4">
+  <div class="dash-title fw-bold">Dashboard</div>
+  <div class="dash-sub">Expiry alerts &amp; quick search</div>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+  {% for t in tabs %}
+    <li class="nav-item">
+      <a class="nav-link {% if active_tab == t.key %}active{% endif %}"
+         href="/?tab={{ t.key }}">
+        {{ t.title }}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+{% for t in tabs %}
+  {% if active_tab == t.key %}
+    <div class="row g-4">
+      {% for c in t.cards %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <a class="card tile p-4" href="{{ c.href }}">
+            <div class="tile-head">
+              <div class="d-flex align-items-start gap-3">
+                <div class="icon-bubble
+                  {% if t.key == 'passport' %}ic-passport{% elif t.key == 'iqama' %}ic-iqama{% elif t.key == 'dl' %}ic-dl{% elif t.key == 'vehicle' %}ic-vehicle{% elif t.key == 'mvpi' %}ic-mvpi{% endif %}
+                ">
+                  {% if t.key == 'passport' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M7 3h7l3 3v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+                      <path d="M14 3v4h4"/>
+                    </svg>
+                  {% elif t.key == 'iqama' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="6" width="18" height="14" rx="2"/>
+                      <path d="M7 10h6"/>
+                      <path d="M7 14h10"/>
+                    </svg>
+                  {% elif t.key == 'dl' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="5" width="18" height="14" rx="2"/>
+                      <path d="M3 10h18"/>
+                    </svg>
+                  {% elif t.key == 'vehicle' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M5 16l1-4a3 3 0 0 1 3-2h6a3 3 0 0 1 3 2l1 4"/>
+                      <path d="M3 16h18"/>
+                      <circle cx="7" cy="16.5" r="1.5"/>
+                      <circle cx="17" cy="16.5" r="1.5"/>
+                    </svg>
+                  {% else %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2l7 4v6c0 5-3 9-7 10-4-1-7-5-7-10V6l7-4z"/>
+                    </svg>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <div class="tile-label">{{ c.label }}</div>
+                  <div class="tile-hint">Click to view list</div>
+                </div>
+              </div>
+
+              <div class="tile-count">{{ c.count }}</div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+{% endblock %}

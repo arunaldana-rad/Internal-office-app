@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% block content %}
+<style>
+  .form-card {
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,.06);
+    box-shadow: 0 10px 24px rgba(0,0,0,.06);
+  }
+  .form-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+  }
+  form p > label {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  form p input, form p select, form p textarea {
+    width: 100%;
+    border-radius: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(0,0,0,.18);
+  }
+  form p textarea { min-height: 90px; }
+  .btn { border-radius: 12px; }
+</style>
+
+<div class="card form-card">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <div class="form-title">{{ title }}</div>
+        <div class="text-muted">Fill the details and save.</div>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ back_url }}">Back</a>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-outline-secondary" href="{{ back_url }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
